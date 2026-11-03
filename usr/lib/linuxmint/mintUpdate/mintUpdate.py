@@ -2330,11 +2330,9 @@ class MintUpdate():
             stack.set_visible_child_name("page_auto")
 
     def export_blacklist(self, widget):
-        filename = os.path.join(tempfile.gettempdir(), "mintUpdate/blacklist")
         blacklist = self.settings.get_strv("blacklisted-packages")
-        with open(filename, "w") as f:
-            f.write("\n".join(blacklist) + "\n")
-        subprocess.run(["pkexec", "/usr/bin/mintupdate-automation", "blacklist", "enable"])
+        subprocess.run(["pkexec", "/usr/bin/mintupdate-automation", "blacklist", "enable"],
+                       input="\n".join(blacklist) + "\n", text=True)
 
     def auto_refresh_toggled(self, widget, param):
         self.refresh_schedule_enabled = widget.get_active()
