@@ -1,0 +1,16 @@
+// Blocks shutdown and reboot commands while mintupdate
+// automation is running. Gets removed when automation
+// finishes.
+//
+// The set-reboot-* actions are included because they imply
+// org.freedesktop.login1.reboot in logind's policy.
+polkit.addRule(function(action, subject) {
+    var id = action.id;
+
+    if (id.indexOf("org.freedesktop.login1.power-off") == 0 ||
+        id.indexOf("org.freedesktop.login1.reboot") == 0 ||
+        id.indexOf("org.freedesktop.login1.halt") == 0 ||
+        id.indexOf("org.freedesktop.login1.set-reboot-") == 0) {
+        return polkit.Result.NO;
+    }
+});

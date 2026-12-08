@@ -8,3 +8,4 @@ CPUQuota=50%
 CPUWeight=20
 IOWeight=20
 ExecStart=/usr/lib/linuxmint/mintUpdate/system_automatic_upgrades.py
+ExecStopPost=/bin/rm -f /etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla /etc/polkit-1/rules.d/10-mintupdate-temporary.rules

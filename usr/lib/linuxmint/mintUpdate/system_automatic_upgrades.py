@@ -18,8 +18,15 @@ logfile = "/var/log/mintupdate.log"
 log = open(logfile, "a", buffering=1)
 log.write("\n-- Automatic Upgrade starting %s:\n" % time.strftime('%a %d %b %Y %H:%M:%S %Z'))
 
-pkla_source = "/usr/share/linuxmint/mintupdate/automation/99-mintupdate-temporary.pkla"
-pkla_target = "/etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla"
+# .pkla for polkit 0.105, .rules for newer versions
+automation_dir = "/usr/share/linuxmint/mintupdate/automation"
+blockers = [
+    (os.path.join(automation_dir, "99-mintupdate-temporary.pkla"),
+     "/etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla"),
+    (os.path.join(automation_dir, "10-mintupdate-temporary.rules"),
+     "/etc/polkit-1/rules.d/10-mintupdate-temporary.rules"),
+]
+installed_blockers = []
 
 can_upgrade = True
 if on_battery():
@@ -30,11 +37,17 @@ if on_battery():
         can_upgrade = False
 
 if can_upgrade:
-    try:
-        # Put shutdown and reboot blocker into place
-        os.symlink(pkla_source, pkla_target)
-    except:
-        pass
+    # Put shutdown and reboot blockers into place
+    for source, target in blockers:
+        try:
+            os.symlink(source, target)
+        except FileExistsError:
+            pass
+        except OSError:
+            continue
+        installed_blockers.append(target)
+    if not installed_blockers:
+        log.write("-- Could not install a shutdown blocker\n")
 
     try:
         # Parse options file
@@ -58,11 +71,12 @@ if can_upgrade:
         log.write("Exception occurred:\n")
         log.write(traceback.format_exc())
 
-    try:
-        # Remove shutdown and reboot blocker
-        os.unlink(pkla_target)
-    except:
-        pass
+    # Remove shutdown and reboot blockers
+    for target in installed_blockers:
+        try:
+            os.unlink(target)
+        except OSError:
+            pass
 
     log.write("-- Automatic Upgrade completed\n")
 else:

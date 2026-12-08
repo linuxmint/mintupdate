@@ -2,12 +2,17 @@
 
 [Unit]
 Description=Update Manager Automation Cleanup
+Before=mintupdate-automation-upgrade.service
 ConditionPathExists=|/etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla
 ConditionPathIsSymbolicLink=|/etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla
+ConditionPathIsSymbolicLink=|/etc/polkit-1/rules.d/10-mintupdate-temporary.rules
 
 [Service]
 Type=oneshot
 CPUQuota=50%
 CPUWeight=20
 IOWeight=20
-ExecStart=/bin/rm -f /etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla
+ExecStart=/bin/rm -f /etc/polkit-1/localauthority/90-mandatory.d/99-mintupdate-temporary.pkla /etc/polkit-1/rules.d/10-mintupdate-temporary.rules
+
+[Install]
+WantedBy=multi-user.target
