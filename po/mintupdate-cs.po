@@ -8,15 +8,15 @@ msgstr ""
 "Project-Id-Version: linuxmint\n"
 "Report-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>\n"
 "POT-Creation-Date: 2026-11-12 11:46+0000\n"
-"PO-Revision-Date: 2025-12-13 11:14+0000\n"
+"PO-Revision-Date: 2026-12-05 11:17+0000\n"
 "Last-Translator: Marek Hladík <mhladik@seznam.cz>\n"
 "Language-Team: Czech <cs@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
-"X-Launchpad-Export-Date: 2026-11-24 11:49+0000\n"
-"X-Generator: Launchpad (build 012091084314157d19ae714f55ef4c582ff0feb5)\n"
+"X-Launchpad-Export-Date: 2026-12-14 12:41+0000\n"
+"X-Generator: Launchpad (build f0ec40ff678377d166ab3b4f3cbe1631738a6d91)\n"
 "Language: cs\n"
 
 #: usr/lib/linuxmint/mintUpdate/aptUpdater.py:351
@@ -87,7 +87,7 @@ msgstr "GB"
 
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:274
 msgid "Upgrade"
-msgstr "Přejít na novější verzi"
+msgstr "Povýšit"
 
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:279
 msgid "Name"
@@ -341,24 +341,31 @@ msgstr[2] "Tato aktualizace se týká následujících balíčků:"
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:1306
 msgid "Select a single update to view its description and changelog."
 msgstr ""
+"Vyberte konkrétní aktualizaci, chcete-li zobrazit její popis a seznam změn."
 
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:1318
 msgid "The selected updates affect the following installed package:"
 msgid_plural "The selected updates affect the following installed packages:"
 msgstr[0] ""
+"Vybrané aktualizace se týkají následujícího nainstalovaného balíčku:"
 msgstr[1] ""
+"Vybrané aktualizace se týkají následujících nainstalovaných balíčků:"
+msgstr[2] ""
+"Vybrané aktualizace se týkají následujících nainstalovaných balíčků:"
 
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:1359
 msgid "Ignore the current update for this package"
 msgid_plural "Ignore the current updates for these packages"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ignorovat aktuální aktualizaci pro tento balíček"
+msgstr[1] "Ignorovat aktuální aktualizaci pro tyto balíčky"
+msgstr[2] "Ignorovat aktuální aktualizaci pro tyto balíčky"
 
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:1363
 msgid "Ignore all future updates for this package"
 msgid_plural "Ignore all future updates for these packages"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ignorovat všechny budoucí aktualizace tohoto balíčku"
+msgstr[1] "Ignorovat všechny budoucí aktualizace těchto balíčků"
+msgstr[2] "Ignorovat všechny budoucí aktualizace těchto balíčků"
 
 #: usr/lib/linuxmint/mintUpdate/mintUpdate.py:1468
 msgid "Date"
