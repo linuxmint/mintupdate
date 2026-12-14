@@ -14,7 +14,7 @@ gettext.install("mintupdate", "/usr/share/locale")
 
 # These updates take priority over other updates.
 # If a new version of these packages is available, nothing else is listed.
-PRIORITY_UPDATES = ['mintupdate', 'mint-upgrade-info']
+PRIORITY_UPDATES = ['mintupdate', 'mint-upgrade-info', 'aptkit']
 # These updates, if appearing alone, should use their binary package names to avoid confusion.
 SOURCE_PACKAGE_NAME_OVERRIDES = ["linux-libc-dev"]
 

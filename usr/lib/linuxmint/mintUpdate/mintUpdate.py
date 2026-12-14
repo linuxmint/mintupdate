@@ -2275,6 +2275,8 @@ class MintUpdate(Gio.Application):
                 if [pkg for pkg in PRIORITY_UPDATES if pkg in self.packages]:
                     # Skip _post_install_cleanup, restart_app replaces this process.
                     self.inhibitor.uninhibit()
+                    if "aptkit" in self.packages:
+                        self.logger.write(self.apt_updater.stop_aptkit_daemon())
                     self.logger.write("Mintupdate was updated, restarting it...")
                     self.logger.close()
                     self.restart_app()

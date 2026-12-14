@@ -133,6 +133,23 @@ class AptUpdater():
         if not self._aptkit_done.wait(timeout=4 * 60 * 60):
             self.install_error = "Timed out waiting for aptkit install"
 
+    def stop_aptkit_daemon(self):
+        try:
+            bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+            reply = bus.call_sync("org.aptkit", "/org/aptkit", "org.aptkit",
+                                  "GetActiveTransactions", None, None,
+                                  Gio.DBusCallFlags.NO_AUTO_START, 5000, None)
+            current, queued = reply.unpack()
+            if current or queued:
+                return "aptkit daemon is busy, not stopping it"
+            bus.call_sync("org.aptkit", "/org/aptkit", "org.aptkit",
+                          "Quit", None, None,
+                          Gio.DBusCallFlags.NO_AUTO_START, 5000, None)
+            return "aptkit daemon stopped"
+        except Exception as e:
+            # Not running, or it went away before replying: nothing to stop
+            return "Could not stop the aptkit daemon: %s" % e
+
     @_idle
     def _start_install(self, packages):
         try:
