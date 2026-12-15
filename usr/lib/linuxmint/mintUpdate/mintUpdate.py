@@ -2322,6 +2322,10 @@ class MintUpdate(Gio.Application):
             self.queue_refresh(False)
 
 if __name__ == "__main__":
+    umask = os.umask(0o022)
+    if umask != 0:
+        os.umask(umask)
+
     try:
         xapp.os.add_network_proxy_to_env()
     except Exception as e:
