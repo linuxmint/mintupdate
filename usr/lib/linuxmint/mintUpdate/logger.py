@@ -3,7 +3,8 @@
 import os
 import datetime
 import tempfile
-import traceback
+
+from gi.repository import GLib
 
 class Logger():
 
@@ -12,15 +13,9 @@ class Logger():
         self.callback = None
 
     def _create_log(self):
-        path = os.path.join(tempfile.gettempdir(), "mintUpdate/")
-        if not os.path.exists(path):
-            os.umask(0)
-            os.makedirs(path)
-        self.log = tempfile.NamedTemporaryFile(mode="w", prefix=path, delete=False)
-        try:
-            os.chmod(self.log.name, 0o666)
-        except:
-            traceback.print_exc()
+        path = os.path.join(GLib.get_user_runtime_dir(), "mintupdate")
+        os.makedirs(path, mode=0o700, exist_ok=True)
+        self.log = tempfile.NamedTemporaryFile(mode="w", dir=path, delete=False)
 
     def _log_ready(self):
         if self.log.closed:

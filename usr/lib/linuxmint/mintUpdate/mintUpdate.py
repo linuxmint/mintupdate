@@ -2612,4 +2612,8 @@ class MintUpdate():
                     self.finish_install(False)
 
 if __name__ == "__main__":
+    umask = os.umask(0o022)
+    if umask != 0:
+        os.umask(umask)
+
     MintUpdate()
