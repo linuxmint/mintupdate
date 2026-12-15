@@ -167,7 +167,7 @@ class FlatpakUpdateWorker():
                     if e.code == Flatpak.Error.NOT_INSTALLED:
                         installed_ref = None
 
-                pkginfo = self.installer.find_pkginfo(ref.format_ref(), installer.PKG_TYPE_FLATPAK, remote=op.get_remote())
+                pkginfo = self.find_pkginfo(ref, op.get_remote())
                 try:
                     update = FlatpakUpdate(op, self.installer, ref, installed_ref, None, pkginfo)
 
@@ -190,7 +190,7 @@ class FlatpakUpdateWorker():
                     debug("Can't add ref to install: %s" % e.message)
                     remote_ref = None
 
-                pkginfo = self.installer.find_pkginfo(ref.format_ref(), installer.PKG_TYPE_FLATPAK, remote=op.get_remote())
+                pkginfo = self.find_pkginfo(ref, op.get_remote())
                 try:
                     update = FlatpakUpdate(op, self.installer, ref, None, remote_ref, pkginfo)
 
@@ -199,6 +199,15 @@ class FlatpakUpdateWorker():
                 except Exception as e:
                     warn("Problem creating FlatpakUpdate for %s: %s" % (ref.format_ref(), e))
         task.cancel()
+
+    def find_pkginfo(self, ref, remote):
+        refid = ref.format_ref()
+        pkginfo = self.installer.find_pkginfo(refid, installer.PKG_TYPE_FLATPAK, remote=remote)
+        if pkginfo is None:
+            pkginfo = self.installer.find_pkginfo(ref.get_name(), installer.PKG_TYPE_FLATPAK, remote=remote)
+            if pkginfo is not None and pkginfo.refid != refid:
+                pkginfo = None
+        return pkginfo
 
     def add_to_parent_update(self, update):
         for maybe_parent in self.updates:
