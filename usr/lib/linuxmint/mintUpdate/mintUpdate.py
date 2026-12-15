@@ -1172,19 +1172,13 @@ class RefreshThread(threading.Thread):
 class Logger():
 
     def __init__(self):
-        self.logdir = os.path.join(tempfile.gettempdir(), "mintUpdate/")
         self._create_log()
         self.hook = None
 
     def _create_log(self):
-        if not os.path.exists(self.logdir):
-            os.umask(0)
-            os.makedirs(self.logdir)
-        self.log = tempfile.NamedTemporaryFile(mode="w", prefix=self.logdir, delete=False)
-        try:
-            os.chmod(self.log.name, 0o666)
-        except:
-            traceback.print_exc()
+        path = os.path.join(GLib.get_user_runtime_dir(), "mintupdate")
+        os.makedirs(path, mode=0o700, exist_ok=True)
+        self.log = tempfile.NamedTemporaryFile(mode="w", dir=path, delete=False)
 
     def _log_ready(self):
         if self.log.closed:
@@ -2426,4 +2420,8 @@ class MintUpdate():
         kernel_window = KernelWindow(self)
 
 if __name__ == "__main__":
+    umask = os.umask(0o022)
+    if umask != 0:
+        os.umask(umask)
+
     MintUpdate()
