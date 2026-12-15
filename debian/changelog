@@ -1,3 +1,15 @@
+mintupdate (7.1.4.1) adrien; urgency=medium
+
+  [ LB ]
+  * Pass the exported blacklist to mintupdate-automation on stdin (#1096)
+
+  [ Clement Lefebvre ]
+  * logger: Stop setting umask 0 and keep logs per user
+  * Support mint-common 2.3.9
+  * Depend on xapp-symbolic-icons
+
+ -- Clement Lefebvre <root@linuxmint.com>  Tue, 15 Dec 2026 15:41:13 +0000
+
 mintupdate (7.1.4) zena; urgency=medium
 
   * l10n: Update translations
