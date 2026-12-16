@@ -72,7 +72,8 @@
               <object class="GtkLabel">
                 <property name="visible">True</property>
                 <property name="can-focus">False</property>
-                <property name="label" translatable="yes">Changes made here will not affect automation.</property>
+                <property name="label" translatable="yes">Automatic updates use the last blacklist you exported. After making changes, export it again in Automation.</property>
+                <property name="wrap">True</property>
               </object>
               <packing>
                 <property name="expand">False</property>
@@ -147,7 +148,7 @@
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="margin-bottom">5</property>
-            <property name="label" translatable="yes">Packages listed here will never receive updates. Use this option to block updates that you know cause issues on your system.</property>
+            <property name="label" translatable="yes">Enter a source package name to block updates for all packages built from it. To block just one version, enter it in the Version field. The source version may differ from the one shown in the update list.</property>
             <property name="wrap">True</property>
             <property name="xalign">0</property>
             <style>
