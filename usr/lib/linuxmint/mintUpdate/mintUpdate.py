@@ -206,6 +206,7 @@ class MintUpdate(Gio.Application):
         self.preferences_window = None
         self.updates_inhibited = False
         self.reboot_required = False
+        self.show_restart_warning = False
         self.refreshing = False
         self.refresh_threads = []
         self.auto_refresh_source = MainloopTimer(self._auto_refresh_tick)
@@ -692,17 +693,17 @@ class MintUpdate(Gio.Application):
                 self.ui_window.set_sensitive(True)
             systray_tooltip = gettext.ngettext("%d update available", "%d updates available", num_visible) % num_visible
 
-            if not self.reboot_required:
+            if not self.show_restart_warning:
                 self.set_status(status_string, systray_tooltip, "mintupdate-updates-available-symbolic", True)
         else:
             self.logger.write("System is up to date")
             self.ui_stack.set_visible_child_name("success_page")
 
-            if not self.reboot_required:
+            if not self.show_restart_warning:
                 self.set_status(status_string, _("Your system is up to date"), "mintupdate-up-to-date-symbolic",
                                 not self.settings.get_boolean("hide-systray"))
 
-        if self.reboot_required:
+        if self.show_restart_warning:
             self.set_status(status_string, _("Restart required"), "mintupdate-warning-symbolic", True)
 
         self.ui_notebook_details.set_current_page(0)
@@ -1884,7 +1885,8 @@ class MintUpdate(Gio.Application):
         self.cache_monitor.pause()
 
         self.clear_infobars()
-        if self.reboot_required:
+        self.show_restart_warning = self.reboot_required or os.path.exists("/var/run/reboot-required")
+        if self.show_restart_warning:
             #Updated UI text from 'Reboot' to 'Restart' for consistency with Cinnamon.
             #Internal variables (like reboot_required) left unchanged for compatibility.
             self.show_infobar(_("Restart required"),
@@ -2197,6 +2199,7 @@ class MintUpdate(Gio.Application):
 
         # Find list of packages to install
         install_needed = False
+        reboot_required = False
         self.packages = []
         self.spices = []
         self.flatpaks = []
@@ -2219,10 +2222,10 @@ class MintUpdate(Gio.Application):
                 if update.type == "kernel":
                     for pkg in update.package_names:
                         if "-image-" in pkg:
-                            self.reboot_required = True
+                            reboot_required = True
                 if update.type == "security" and \
                    [True for pkg in update.package_names if "nvidia" in pkg]:
-                   self.reboot_required = True
+                   reboot_required = True
                 for package in update.package_names:
                     self.packages.append(package)
                     self.logger.write("Will install " + str(package))
@@ -2237,10 +2240,10 @@ class MintUpdate(Gio.Application):
         self.cache_monitor.pause()
         self.inhibitor.inhibit("Installing updates")
         self.logger.write("Install requested by user")
-        self._do_install()
+        self._do_install(reboot_required)
 
     @_async
-    def _do_install(self):
+    def _do_install(self, reboot_required):
         refresh_needed = False
         try:
             if self.packages:
@@ -2251,8 +2254,10 @@ class MintUpdate(Gio.Application):
 
                 if self.apt_updater.install_cancelled:
                     self.logger.write("Install cancelled")
-                    self.reboot_required = False
-                    self.set_status("", "", "mintupdate-updates-available-symbolic", True)
+                    if self.show_restart_warning:
+                        self.set_status("", _("Restart required"), "mintupdate-warning-symbolic", True)
+                    else:
+                        self.set_status("", "", "mintupdate-updates-available-symbolic", True)
                     self._post_install_cleanup(refresh_needed=False)
                     return
 
@@ -2265,6 +2270,8 @@ class MintUpdate(Gio.Application):
                     return
 
                 self.logger.write("Install finished successfully")
+                if reboot_required:
+                    self.reboot_required = True
                 # override the monitor since there's a forced refresh later already
                 self.cache_monitor.update_cachetime()
                 refresh_needed = True
