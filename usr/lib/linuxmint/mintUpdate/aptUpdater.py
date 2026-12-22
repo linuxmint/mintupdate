@@ -192,6 +192,9 @@ class AptUpdater():
             if process.is_alive():
                 process.terminate()
         process.join(timeout=5)
+        if process.is_alive():
+            process.kill()
+            process.join(timeout=2)
         if self.error is None and process.exitcode not in (0, None):
             self.error = f"fetch_updates child exited with code {process.exitcode}"
 
